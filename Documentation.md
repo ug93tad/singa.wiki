@@ -1,27 +1,15 @@
 ###Setting up SINGA
 
 This section describes how to set up and configure SINGA, so that you can quickly perform deep 
-
 learning tasks.
 
 ####Prerequisites
 
 GNU/Linux is supported as a development and production platform.
 
-Required Software
-
-* g++
-* python
-* mpich
-* Hadoop HDFS
-
-Required External Library
-* gflags
-* glog
-* gtest
-* google-protobuf
-* boost
-* opencv
+External libraries
+* (required) gflags, glog, gtest, google-protobuf, boost, mpich, mpi-armci, openblas
+* (optional) opencv
 
 ####Installing Software and Library
 
