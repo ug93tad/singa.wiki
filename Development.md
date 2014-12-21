@@ -1,0 +1,53 @@
+## Progress
+#####[Plan] 2014-12-08 
+* Adding support of training without parameter server, i.e., only local updates, like H2O. *by wangwei, 1 week*.
+* Test and analyze parameter server performance. *by anh, 1 week*.
+* Refactoring distributed array using new partition representation. *by wangsheng, 2 weeks*.
+* Test H2O and Deeplearning4J (training stacked auto-encoders and multi-layer perceptron on MNIST dataset).  *by zhaojin & kaiping, 3 weeks*.
+
+#####[Report] 2014-12-16
+* ***WangWei***. Updated TableDelegate to support local parameter update which is applied when no parameter servers are started. Added a loop thread in TableDelegate to send requests and parse the response of get request from table servers to fill the fetched parameter data into Param objects. [TODO] considering adding a new request type UpdateGet which send a update request and get request together to avoid sending the two requests separately. 
+* ***Anh***. Refactored communication and table server implementation. Underlying message passing implementation extends *Network* class (currently MPI implementation is used). Messages (both sent and received) are managed by a *NetworkService* class which has one thread for sending and another thread for receiving messages. Table servers are implemented by *GlobalTable* class which contains *Shard* class for storing key-value tuples. The key is of type *TKey*, value is of type *TVal*. Updates, gets, puts operations invoke user-defined handler which extends *TSHandler* class. 
+* ***Anh***. Benchmark table server performance. 
+  * *Setup*. 1-8 table servers. 16 workers with varying group sizes from 1-8 (each group containing 16-2 workers). Parameters are split with a threshold *t* (number of float values) from 5K-5M. 
+  * *Methodology*. One worker first populates the table. Then all workers continuously update and get the data. Measure the time taken to fetch parameters from the server (*collect time*), and the average request *queue length* at the table servers. 
+  * *Results*:
+![Table Server performance](http://www.comp.nus.edu.sg/~dinhtta/table_servers.png)
+  * *Discussion*: Adding more table server improves performance. Two factors affect performance: request queue length and the network transfer time. 
+
+#####[Plan] 2014-12-16
+* Implement Multi-Layer Perceptron and test without parameter servers to compare with H2O on MNIST dataset. *by wangwei, 1-2 weeks*.
+* Measure how much processing time and how much network transfer time contribute to the overall latency. Use multiple threads for processing requests at the server process. *Anh - 1 week*. 
+
+## Documentation Style
+
+#### Code Comment Style
+We follow the [Doxygen](http://www.stack.nl/~dimitri/doxygen/manual/docblocks.html) style to add comments for the code. There are at least three points we need to follow,
+
+1. **JAVADOC_AUTOREF** is enabled to write the comment block as,
+
+    ````c++
+    /**
+     * brief description with a dot at the end.
+     * detailed description.
+     * @param
+     * @param
+     * @return
+     */
+    ```
+2. One line comment should be like this (actually there are more choices. We use this one),
+
+    ```c++    
+    int num_procs; /**> total number of mpi processes */
+    ```
+    the comments after double slashes `//` will not be generated to the html API pages but are allowed.
+3. Comments are apart from code should use macros like,
+
+    ```c++   
+    /**
+     * \file this file, solver.h, contains two classes \class Solver and \class Prefetcher
+     */
+    ```
+
+## Other Documentation
+Other documentations include the guide to compile and run the program should be in Markdown format in [Documentation] (https://github.com/nudles/Lapis/wiki/Documentation) page. We may later include these documentations in our code base under doc/ folder and use JekyII to generate the html pages for these documentations.
