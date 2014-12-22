@@ -1,9 +1,8 @@
 ## Progress
-#####[Plan] 2014-12-08 
-* Adding support of training without parameter server, i.e., only local updates, like H2O. *by wangwei, 1 week*.
-* Test and analyze parameter server performance. *by anh, 1 week*.
-* Refactoring distributed array using new partition representation. *by wangsheng, 2 weeks*.
-* Test H2O and Deeplearning4J (training stacked auto-encoders and multi-layer perceptron on MNIST dataset).  *by zhaojin & kaiping, 3 weeks*.
+#####[Plan] 2014-12-16
+* Implement Multi-Layer Perceptron and test without parameter servers to compare with H2O on MNIST dataset. *by wangwei, 1-2 weeks*.
+* Measure how much processing time and how much network transfer time contribute to the overall latency. Use multiple threads for processing requests at the server process. *Anh - 1 week*. 
+
 
 #####[Report] 2014-12-16
 * ***WangWei***. Updated TableDelegate to support local parameter update which is applied when no parameter servers are started. Added a loop thread in TableDelegate to send requests and parse the response of get request from table servers to fill the fetched parameter data into Param objects. [TODO] considering adding a new request type UpdateGet which send a update request and get request together to avoid sending the two requests separately. 
@@ -15,9 +14,11 @@
 ![Table Server performance](http://www.comp.nus.edu.sg/~dinhtta/table_servers.png)
   * *Discussion*: Adding more table server improves performance. Two factors affect performance: request queue length and the network transfer time. 
 
-#####[Plan] 2014-12-16
-* Implement Multi-Layer Perceptron and test without parameter servers to compare with H2O on MNIST dataset. *by wangwei, 1-2 weeks*.
-* Measure how much processing time and how much network transfer time contribute to the overall latency. Use multiple threads for processing requests at the server process. *Anh - 1 week*. 
+#####[Plan] 2014-12-08 
+* Adding support of training without parameter server, i.e., only local updates, like H2O. *by wangwei, 1 week*.
+* Test and analyze parameter server performance. *by anh, 1 week*.
+* Refactoring distributed array using new partition representation. *by wangsheng, 2 weeks*.
+* Test H2O and Deeplearning4J (training stacked auto-encoders and multi-layer perceptron on MNIST dataset).  *by zhaojin & kaiping, 3 weeks*.
 
 ## Documentation Style
 
