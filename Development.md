@@ -1,4 +1,7 @@
 ## Progress
+#####[Report] 2014-12-23
+* ***WangSheng***. Redesigned the internal representation of distributed array: with the new partition representation, a reshaped array can be easily managed to check which part of the content is in local; it eases the process of fetching the content in a reshaped array, as we avoid transforming the shape back to the original one. Cleaned the API of distributed array. [TODO] The implementation of Shape, Partition and LocalArray are almost done, need to finish DistributedArray next. 
+
 #####[Plan] 2014-12-16
 * Implement Multi-Layer Perceptron and test without parameter servers to compare with H2O on MNIST dataset. *by wangwei, 1-2 weeks*.
 * Measure how much processing time and how much network transfer time contribute to the overall latency. Use multiple threads for processing requests at the server process. *Anh - 1 week*. 
