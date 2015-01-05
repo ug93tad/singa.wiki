@@ -1,4 +1,11 @@
 ## Progress
+#####[Report] 2015-04-01
+* ***Anh***. Related work: _Minerva_[1,2], another framework for deep learning in which _parameter server_ is based on P2P architecture. Each worker runs a local parameter server, and the servers propagate updates via a gossip protocols (details of which are not clear). The P2P approach implies long propagation delays in update which could severely affect the overall convergence. Also, the question of how to select a topology that strikes a good trade-off between network overhead, update delays and convergence, seems non-trivial. One advantage of the P2P approach is to be able to distribute the update computation workload which the authors claim to limit scalability of the centralized, master-slave parameter server (one that we adopt). However, this limitation is exaggerated, as we have shown in running real applications that adding more machines to the parameter servers improve throughput almost linearly. The source code for this P2P-based parameter server has not been published.  
+
+[1] _Minjie Wang et al._ A scalable and Topology Configurable Protocol for Distributed Parameter Synchronization. 
+
+[2] http://sudnya.wordpress.com/2014/01/04/minerva-an-overview/
+
 #####[Report] 2014-12-23
 * ***WangSheng***. Redesigned the internal representation of distributed array: with the new partition representation, a reshaped array can be easily managed to check which part of the content is in local; it eases the process of fetching the content in a reshaped array, as we avoid transforming the shape back to the original one. Cleaned the API of distributed array. [TODO] The implementation of Shape, Partition and LocalArray are almost done, need to finish DistributedArray next. 
 
