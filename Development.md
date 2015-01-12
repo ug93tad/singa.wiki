@@ -1,4 +1,14 @@
 ## Progress
+#####[Report] 2015-09-01
+* ***Anh***. 
+  * Added multi-thread support for table server. A global parameter **_server_threads_** determines how many threads running at each table server. Each thread starts a dispatch loop that reads requests from the network queue and processes it (see _Server_ and _RequestDispatcher_ class). 
+  * Evaluated multi-threaded table server. The figure below shows the speed-up for 16 workers (divided into 4,8 groups respectively). With 8 threads, the parameter collection latency at the work drops by a half.
+
+         <a href="url"><img src="http://www.comp.nus.edu.sg/~dinhtta/latency.png" align="center" width=500px></a>. 
+  * The improvement is attributed to the speed-up in per-request processing time at each server. To demonstrate this, we measured _waiting time_ for each request, computed as the duration from the time the request is received to when it is successfully processed (and removed from the queue). The result below shows that having more threads reduces the per-request processing time at each server. 
+
+         <a href="url"><img src="http://www.comp.nus.edu.sg/~dinhtta/waiting_time.png" align="center" width=500px ></a>
+
 #####[Report] 2015-04-01
 * ***Anh***. Related work: _Minerva_[1,2], another framework for deep learning in which _parameter server_ is based on P2P architecture. Each worker runs a local parameter server, and the servers propagate updates via a gossip protocols (details of which are not clear). The P2P approach implies long propagation delays in update which could severely affect the overall convergence. Also, the question of how to select a topology that strikes a good trade-off between network overhead, update delays and convergence, seems non-trivial. One advantage of the P2P approach is to be able to distribute the update computation workload which the authors claim to limit scalability of the centralized, master-slave parameter server (one that we adopt). However, this limitation is exaggerated, as we have shown in running real applications that adding more machines to the parameter servers improve throughput almost linearly. The source code for this P2P-based parameter server has not been published.  
 
