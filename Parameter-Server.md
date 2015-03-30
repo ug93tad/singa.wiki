@@ -10,43 +10,43 @@ Both workers and servers consist of one main thread and multiple background thre
 ## Server sockets
 The server has one front-end ROUTER socket to receive requests from the workers and other servers. ROUTER socket is used because it allows for responses messages to be routed back to the correct recipients. 
 
-Server background threads are called **PMServers**. They connect to the main thread via an _in-proc_ DEALER socket. When the server receives a request, it distribute the request fairly to one of the background thread by simply forwarding to the DEALER socket. This DEALER-DEALER pattern implements a simple form of load balancing. 
+Server background threads are called **PMServers**. They connect to the main thread via an _in-proc_ DEALER socket. When the server receives a request, it distributes the request fairly to one of the background threads by simply forwarding to the DEALER socket. This DEALER-DEALER pattern implements a simple form of load balancing. 
 
-As explained previously in the [APIs](http://www.comp.nus.edu.sg/~dbsystem/singa/development,%20documentation/2015/03/12/parameter-management/) for parameter management, depending on the consistency model some requests may not be processed immediately but rather have to be re-queued. Such re-queueing is implemented by having each PMServer instance connects directly to the front-end ROUTER socket. More specifically, when the PMServer decides that a message has to be requeued, it sends the messages to the front-end ROUTER socket which treats the message as another request arriving form the network and queues it for processing. 
+As explained previously in the [APIs](http://www.comp.nus.edu.sg/~dbsystem/singa/development,%20documentation/2015/03/12/parameter-management/) for parameter management, depending on the consistency model some requests may not be processed immediately but have to be re-queued. Such re-queueing is implemented by having each PMServer instance connects directly to the front-end ROUTER socket. More specifically, when the PMServer decides that a message has to be requeued, it sends the messages to the front-end ROUTER socket which treats the message as another request arriving form the network and queues it for processing. 
 
-A server communicates with another server, for example in the replicated server architecture, by having  DEALER sockets connecting to each of its neighbors' front-end sockets. Note that we opt for DEALER-ROUTER  instead of ROUTER-ROUTER pattern to avoid complexity in the handshake process between ROUTER sockets. Furthermore, the request-reply pattern supported by DEALER-ROUTER is sufficient to implement synchronization between servers. 
+A server communicates with another server, for example in the replicated server architecture, by having  DEALER sockets connecting to each of its neighbors' front-end sockets. Note that we opt for DEALER-ROUTER  instead of ROUTER-ROUTER pattern to avoid complexity caused by the handshake protocol between ROUTER sockets. Furthermore, the request-reply pattern supported by DEALER-ROUTER is sufficient to implement synchronization between servers. 
 
 ## Worker sockets
-Each worker connects to a server via a DEALER socket, which is sufficient for the request-reply communication pattern initiated by the worker. The main thread binds an _in-proc_ ROUTER socket to which 
-background threads (called **PMClients**) are connected. Note that the internal communication pattern here is DEALER-ROUTER, as opposed to DEALER-DEALER used in the server, because each PMClient must receive the correct response for each request it sends. 
+Each worker connects to a server via a DEALER socket enabling the request-reply communication pattern initiated by the worker. The main thread binds an _in-proc_ ROUTER socket to which 
+background threads (called **PMClients**) are connected. Note that the internal communication pattern here is DEALER-ROUTER, as opposed to DEALER-DEALER used in the server, because each PMClient must receive the correct response for each request it sent. 
 
-PMClient executes the training logic, during which it generates GET and UPDATE requests. A request received at the worker's main thread contains ID of the PMClient instance. The worker determines which server to send the request based on its content, then sends it via the corresponding socket. Response messages received from any of the server socket is forwarded to the in-proc ROUTER socket. Since each response header contains the PMClient ID, it is routed to the correct instance. 
+PMClient executes the training logic, during which it generates GET and UPDATE requests. A request received at the worker's main thread contains ID of the PMClient instance. The worker determines which server to send the request based on its content, then sends it via the corresponding socket. Response messages received from any of the server socket are forwarded to the in-proc ROUTER socket. Since each response header contains the PMClient ID, it is routed to the correct instance. 
 
 
 # Message Formats
 <img src="http://www.comp.nus.edu.sg/~dinhtta/messages.jpg?1222259157.415" alt="">
 
-All messages in SINGA are in multi-frame ZeroMQ format. The figure above demonstrates different types of message exchanged in the system.
+All messages in SINGA are of multi-frame ZeroMQ format. The figure above demonstrates different types of messages exchanged in the system.
 
-1. Requests generated by PMClient consists of the parameter content (which could be empty), followed by the parameter ID (key) and the request type (GET/PUT/REQUEST). Responses received by PMClient are also of this format. 
-2. Messages received by the worker's main thread from PMClient instances contains another frame identifying the PMClient connection (or PMClient ID). 
-3. Requests originating form a worker arrives at the server contains another frame identifying the worker's connection (or Worker ID). 
-4. Requests originating from another server arrives at the server has the same format as (3), but the first frame identifies the server connection (or Server ID). 
-5. After a PMServer processes a request, it generates a message with the format similar to (3), but with extra frame indicating if the message is to be routed back to a worker (a response message) or to route to another server (a SYNC request). 
-6. When a request is re-queued, the PMServer generates a message and sends it directly to the server's front-end socket. The re-queued request seen by the server's main thread consists of all the frames in (3), followed by a REQUEUED frame, and finally by another frame generated by the ROUTER socket identifying connection from the PMServer instance. The main thread then strips off these additional two frames, then forwards it to another PMServer instance like another ordinary request.  
+1. Requests generated by PMClient consist of the parameter content (which could be empty), followed by the parameter ID (key) and the request type (GET/PUT/REQUEST). Responses received by PMClient are also of this format. 
+2. Messages received by the worker's main thread from PMClient instances contain another frame identifying the PMClient connection (or PMClient ID). 
+3. Requests originating form a worker and arriving at the server contain another frame identifying the worker's connection (or Worker ID). 
+4. Requests originating from another server and arriving at the server have the same format as (3), but the first frame identifies the server connection (or Server ID). 
+5. After a PMServer processes a request, it generates a message with the format similar to (3) but with extra frame indicating if the message is to be routed back to a worker (a response message) or to route to another server (a SYNC request). 
+6. When a request is re-queued, the PMServer generates a message and sends it directly to the server's front-end socket. The re-queued request seen by the server's main thread consists of all the frames in (3), followed by a REQUEUED frame, and finally by another frame generated by the ROUTER socket identifying connection from the PMServer instance. The main thread then strips off these additional two frames before  forwarding it to another PMServer instance like another ordinary request.  
 
 # Parameter Shard
-Background threads at the server have access to a shared list of parameter objects (or parameter shard) maintained by a ParamShard object. When processing a request message, PMServer first looks at the request type, then invokes a method from ParamShard according to the request type. PMServer transfer ownership of the message to ParamShard methods. 
+Background threads at the server have access to a shared list of parameter objects (or parameter shard) maintained by a ParamShard object. When processing a request message, PMServer first looks at the request type, then invokes a method from ParamShard according to the request type. PMServer transfers ownership of the message to the ParamShard method. 
 
 Each ParamShard method takes as input an ID and the frame containing the request content. It retrieves the Param object with the specified ID, then invokes the handle provided by the Param object. Consistency models are implemented by Param objects. 
 
-The ParamShard APIs are similar to that of Param, except for the extra parameters specifying the ID. Additionally, ParamShard APIs contains a method for determining if a Param object needs to be synchronized with other servers:
+The ParamShard APIs are similar to that of Param, except for the extra parameter specifying the ID. Additionally, ParamShard APIs contain a method for determining if a Param object needs to be synchronized with other servers:
       
      bool sync_now(int paramID); 
 
 
 # Topology
-Setting a different network topology for workers and servers, as shown in [previous article](http://www.comp.nus.edu.sg/~dbsystem/singa/development,%20documentation/2015/03/12/parameter-management/), is done via a configuration file. In particular, the config file is read into a ProtoBuf message called Topology, which is known to all SINGA processes. The Topology message contains multiple ServerConfig, WorkerConfig and ServerSet messages. 
+Setting a different network topology for workers and servers, as shown in [previous article](http://www.comp.nus.edu.sg/~dbsystem/singa/development,%20documentation/2015/03/12/parameter-management/), is done via a configuration file. In particular, the config file is read into a ProtoBuf message called Topology and is known to all SINGA processes. The Topology message contains multiple ServerConfig, WorkerConfig and ServerSet messages. 
 
      message Topology{
         repeated ServerConfig server = 5; //parameter server network
