@@ -24,7 +24,7 @@ PMClient executes the training logic, during which it generates GET and UPDATE r
 
 
 # Message Formats
-![Figure 2](http://www.comp.nus.edu.sg/~dinhtta/messages.jpg)
+<img src="http://www.comp.nus.edu.sg/~dinhtta/messages.jpg?1222259157.415" alt="">
 
 All messages in SINGA are in multi-frame ZeroMQ format. The figure above demonstrates different types of message exchanged in the system.
 
